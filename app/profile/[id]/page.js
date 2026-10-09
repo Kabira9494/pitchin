@@ -1,0 +1,50 @@
+import { notFound } from 'next/navigation';
+import { getUser } from '@/lib/auth';
+import Stars from '@/components/Stars';
+import { shortDate } from '@/lib/format';
+
+export const dynamic = 'force-dynamic';
+
+export default async function ProfilePage({ params }) {
+  const { supabase } = await getUser();
+  const { data: profile } = await supabase.from('profiles').select('*').eq('id', params.id).maybeSingle();
+  if (!profile) notFound();
+
+  const { data: reviews } = await supabase
+    .from('reviews')
+    .select('id, rating, comment, created_at')
+    .eq('reviewee_id', profile.id)
+    .order('created_at', { ascending: false });
+
+  const count = reviews?.length || 0;
+  const avg = count ? reviews.reduce((s, r) => s + r.rating, 0) / count : 0;
+
+  return (
+    <div style={{ maxWidth: 680 }}>
+      <h1>{profile.full_name || 'PitchIn member'}</h1>
+      <p className="muted">
+        {profile.suburb ? `${profile.suburb}, ` : ''}member since {shortDate(profile.created_at)}
+      </p>
+      {count > 0 ? (
+        <p>
+          <Stars rating={avg} /> {avg.toFixed(1)} from {count} review{count === 1 ? '' : 's'}
+        </p>
+      ) : (
+        <p className="muted">No reviews yet.</p>
+      )}
+      {profile.bio && <p className="description">{profile.bio}</p>}
+
+      {count > 0 && (
+        <section className="panel">
+          <h2>Reviews</h2>
+          {reviews.map((r) => (
+            <div key={r.id} className="offer">
+              <Stars rating={r.rating} /> <span className="muted">{shortDate(r.created_at)}</span>
+              {r.comment && <p>{r.comment}</p>}
+            </div>
+          ))}
+        </section>
+      )}
+    </div>
+  );
+}

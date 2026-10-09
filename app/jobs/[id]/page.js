@@ -1,0 +1,288 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { getUser } from '@/lib/auth';
+import { TYPE_LABELS, statusLabel } from '@/lib/jobs';
+import { money, payParts, shortDate } from '@/lib/format';
+import { taskBreakdown, LISTING_FEE_CENTS } from '@/lib/fees';
+import Stars from '@/components/Stars';
+import {
+  makeOffer,
+  acceptOffer,
+  startPayment,
+  completeJob,
+  cancelJob,
+  sendMessage,
+  leaveReview,
+  payListingFee,
+} from '@/app/jobs/actions';
+
+export const dynamic = 'force-dynamic';
+
+export default async function JobPage({ params, searchParams }) {
+  const { supabase, user } = await getUser();
+
+  const { data: job } = await supabase
+    .from('jobs')
+    .select('*, poster:profiles(id, full_name)')
+    .eq('id', params.id)
+    .maybeSingle();
+  if (!job) notFound();
+
+  const isPoster = user?.id === job.poster_id;
+  const isTask = job.job_type !== 'full_time';
+  const pay = payParts(job);
+  const path = `/jobs/${job.id}`;
+
+  let offers = [];
+  if (user) {
+    const { data } = await supabase
+      .from('offers')
+      .select('id, amount_cents, message, status, created_at, worker_id, worker:profiles(id, full_name)')
+      .eq('job_id', job.id)
+      .order('created_at');
+    offers = data || [];
+  }
+  const myOffer = offers.find((o) => o.worker_id === user?.id);
+  const accepted = offers.find((o) => o.id === job.assigned_offer_id);
+  const isWorker = !!accepted && accepted.worker_id === user?.id;
+  const participant = isPoster || isWorker;
+  const inProgress = ['assigned', 'paid', 'completed'].includes(job.status);
+
+  let messages = [];
+  if (participant && inProgress) {
+    const { data } = await supabase
+      .from('messages')
+      .select('id, body, created_at, sender_id')
+      .eq('job_id', job.id)
+      .order('created_at');
+    messages = data || [];
+  }
+
+  const { data: reviews } = await supabase.from('reviews').select('reviewer_id, rating, comment').eq('job_id', job.id);
+  const myReview = reviews?.find((r) => r.reviewer_id === user?.id);
+
+  let payoutsReady = false;
+  if (user && !isPoster && isTask) {
+    const { data } = await supabase.from('payout_accounts').select('payouts_enabled').eq('user_id', user.id).maybeSingle();
+    payoutsReady = !!data?.payouts_enabled;
+  }
+
+  const otherName = isPoster ? accepted?.worker?.full_name : job.poster?.full_name;
+
+  return (
+    <div className={`type-${job.job_type}`}>
+      {searchParams.error && <p className="error">{searchParams.error}</p>}
+      {searchParams.paid && job.status === (isTask ? 'assigned' : 'draft') && (
+        <p className="notice">Payment received. We're confirming it with Stripe, so refresh in a few seconds.</p>
+      )}
+      {searchParams.paid && job.status === 'paid' && (
+        <p className="notice">Payment received. It's held safely until you mark the job complete.</p>
+      )}
+      {searchParams.done && <p className="notice">Done. Payment is on its way to the worker. Leave them a review below.</p>}
+
+      <div className="job-layout">
+        <article>
+          <header className="job-head">
+            <span className="tag">{TYPE_LABELS[job.job_type]}</span>
+            <h1>{job.title}</h1>
+            <p className="job-meta">
+              Posted by <Link href={`/profile/${job.poster.id}`}>{job.poster.full_name || 'a member'}</Link>
+              {', '}
+              {job.remote ? 'remote' : job.suburb}
+              {job.starts_on ? `, starts ${shortDate(job.starts_on)}` : ''}
+            </p>
+          </header>
+
+          <p className="description">{job.description}</p>
+
+          {isPoster && (
+            <section className="panel">
+              <h2>{isTask ? 'Offers' : 'Applications'}</h2>
+              {offers.length === 0 && <p className="muted">Nothing yet. You'll see them here as they come in.</p>}
+              {offers.map((o) => (
+                <div key={o.id} className="offer">
+                  <div className="offer-top">
+                    <Link href={`/profile/${o.worker.id}`}>{o.worker.full_name || 'Member'}</Link>
+                    {o.amount_cents && <span className="offer-amount">{money(o.amount_cents)}</span>}
+                  </div>
+                  <p>{o.message}</p>
+                  {job.status === 'open' && o.status === 'pending' ? (
+                    <form action={acceptOffer}>
+                      <input type="hidden" name="job_id" value={job.id} />
+                      <input type="hidden" name="offer_id" value={o.id} />
+                      <button className="btn btn-small">{isTask ? 'Accept offer' : 'Hire'}</button>
+                    </form>
+                  ) : (
+                    <span className="status">{o.status === 'accepted' ? (isTask ? 'Accepted' : 'Hired') : o.status === 'declined' ? 'Not chosen' : ''}</span>
+                  )}
+                </div>
+              ))}
+            </section>
+          )}
+
+          {participant && inProgress && (
+            <section className="panel" id="messages">
+              <h2>Messages with {otherName || 'the other person'}</h2>
+              <div className="thread">
+                {messages.length === 0 && <p className="muted">Sort out the details here, like a time and address.</p>}
+                {messages.map((m) => (
+                  <div key={m.id} className={`msg ${m.sender_id === user.id ? 'mine' : ''}`}>
+                    {m.body}
+                    <small>{new Date(m.created_at).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' })}</small>
+                  </div>
+                ))}
+              </div>
+              <form action={sendMessage} className="stack">
+                <input type="hidden" name="job_id" value={job.id} />
+                <label>
+                  Your message
+                  <textarea name="body" required maxLength={2000} style={{ minHeight: 80 }} />
+                </label>
+                <button className="btn btn-quiet">Send message</button>
+              </form>
+            </section>
+          )}
+
+          {participant && job.status === 'completed' && !myReview && (
+            <section className="panel">
+              <h2>Review {otherName || 'the other person'}</h2>
+              <form action={leaveReview} className="stack">
+                <input type="hidden" name="job_id" value={job.id} />
+                <label>
+                  Rating
+                  <select name="rating" defaultValue="5">
+                    <option value="5">5, excellent</option>
+                    <option value="4">4, good</option>
+                    <option value="3">3, okay</option>
+                    <option value="2">2, poor</option>
+                    <option value="1">1, very poor</option>
+                  </select>
+                </label>
+                <label>
+                  Comment
+                  <textarea name="comment" maxLength={1000} style={{ minHeight: 80 }} />
+                </label>
+                <button className="btn">Post review</button>
+              </form>
+            </section>
+          )}
+
+          {reviews?.length > 0 && (
+            <section className="panel">
+              <h2>Reviews from this job</h2>
+              {reviews.map((r) => (
+                <div key={r.reviewer_id} className="offer">
+                  <Stars rating={r.rating} />
+                  {r.comment && <p>{r.comment}</p>}
+                </div>
+              ))}
+            </section>
+          )}
+        </article>
+
+        <aside className="job-aside">
+          <div className="panel">
+            <div className="big-pay">{pay.amount}</div>
+            <p className="pay-unit" style={{ textAlign: 'left', marginTop: 6 }}>{pay.unit}</p>
+            <p className="status">{statusLabel(job)}</p>
+
+            {/* Visitors */}
+            {!user && job.status === 'open' && (
+              <Link href={`/login?next=${encodeURIComponent(path)}`} className="btn btn-full">
+                Log in to {isTask ? 'make an offer' : 'apply'}
+              </Link>
+            )}
+
+            {/* Workers */}
+            {user && !isPoster && job.status === 'open' && !myOffer && (
+              isTask && !payoutsReady ? (
+                <>
+                  <p>Set up payouts before you make offers, so you can be paid when the job is done.</p>
+                  <Link href="/dashboard" className="btn btn-full">Set up payouts</Link>
+                </>
+              ) : (
+                <form action={makeOffer} className="stack">
+                  <input type="hidden" name="job_id" value={job.id} />
+                  {isTask && (
+                    <label>
+                      Your price for the whole job (AUD)
+                      <input name="amount" inputMode="decimal" required defaultValue={(job.budget_cents / 100).toString()} />
+                      <span className="hint">PitchIn keeps 10%, so you'll receive 90% of this.</span>
+                    </label>
+                  )}
+                  <label>
+                    {isTask ? 'Why are you a good fit?' : 'Tell them about yourself'}
+                    <textarea name="message" required minLength={10} maxLength={2000} style={{ minHeight: 100 }} />
+                  </label>
+                  <button className="btn btn-full">{isTask ? 'Make offer' : 'Apply'}</button>
+                </form>
+              )
+            )}
+            {myOffer && !isWorker && (
+              <p className="notice">
+                {myOffer.status === 'declined'
+                  ? 'Someone else was chosen for this job.'
+                  : `You ${isTask ? `offered ${money(myOffer.amount_cents)}` : 'applied'}. You'll hear back here.`}
+              </p>
+            )}
+            {isWorker && job.status === 'assigned' && isTask && (
+              <p className="notice">You got the job. The poster will pay next. Don't start until it says "Paid".</p>
+            )}
+            {isWorker && job.status === 'paid' && (
+              <p className="notice">Paid and held by PitchIn. Do the job, and you'll be paid once they mark it complete.</p>
+            )}
+
+            {/* Poster */}
+            {isPoster && job.status === 'draft' && (
+              <form action={payListingFee}>
+                <input type="hidden" name="job_id" value={job.id} />
+                <p>Pay the {money(LISTING_FEE_CENTS)} listing fee to publish this job.</p>
+                <button className="btn btn-wattle btn-full">Pay and publish</button>
+              </form>
+            )}
+            {isPoster && job.status === 'assigned' && isTask && accepted && (
+              <PayBox job={job} offer={accepted} />
+            )}
+            {isPoster && job.status === 'paid' && (
+              <form action={completeJob}>
+                <input type="hidden" name="job_id" value={job.id} />
+                <p>Happy with the work? This sends the payment to {accepted?.worker?.full_name || 'the worker'}.</p>
+                <button className="btn btn-full">Mark complete and pay</button>
+              </form>
+            )}
+            {isPoster && job.status === 'assigned' && !isTask && (
+              <form action={completeJob}>
+                <input type="hidden" name="job_id" value={job.id} />
+                <button className="btn btn-full">Mark role as filled</button>
+              </form>
+            )}
+            {isPoster && ['draft', 'open', 'assigned'].includes(job.status) && (
+              <form action={cancelJob} style={{ marginTop: 12 }}>
+                <input type="hidden" name="job_id" value={job.id} />
+                <button className="btn btn-danger btn-full">Cancel job</button>
+              </form>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function PayBox({ job, offer }) {
+  const b = taskBreakdown(offer.amount_cents);
+  return (
+    <form action={startPayment}>
+      <input type="hidden" name="job_id" value={job.id} />
+      <table className="breakdown">
+        <tbody>
+          <tr><td>Agreed price</td><td>{money(b.offer)}</td></tr>
+          <tr><td>Booking fee</td><td>{money(b.bookingFee)}</td></tr>
+          <tr><td>You pay</td><td>{money(b.posterPays)}</td></tr>
+        </tbody>
+      </table>
+      <p className="hint">We hold the money until you mark the job complete.</p>
+      <button className="btn btn-wattle btn-full">Pay {money(b.posterPays)}</button>
+    </form>
+  );
+}
