@@ -7,7 +7,7 @@ import { signOut } from '@/app/auth/actions';
 const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo' });
 
 export const metadata = {
-  title: 'PitchIn | Find local work or get a hand',
+  title: 'GigPop | Find local work or get a hand',
   description: 'Post a job or pick up work, from a couple of hours to full time.',
 };
 
@@ -20,7 +20,7 @@ export default async function RootLayout({ children }) {
         <header className="site-header">
           <div className="wrap header-row">
             <Link href="/" className="logo">
-              PitchIn
+              GigPop
             </Link>
             <nav className="nav" aria-label="Main">
               <Link href="/">Find work</Link>
@@ -42,7 +42,7 @@ export default async function RootLayout({ children }) {
         </header>
         <main className="wrap main">{children}</main>
         <footer className="site-footer">
-          <div className="wrap">PitchIn connects people with local work. Payments are handled securely by Stripe.</div>
+          <div className="wrap">GigPop connects people with local work. Payments are handled securely by Stripe.</div>
         </footer>
       </body>
     </html>

@@ -3,7 +3,7 @@ import { money } from '@/lib/format';
 import { LISTING_FEE_CENTS } from '@/lib/fees';
 import NewJobForm from './NewJobForm';
 
-export const metadata = { title: 'Post a job | PitchIn' };
+export const metadata = { title: 'Post a job | GigPop' };
 
 export default async function NewJobPage({ searchParams }) {
   await requireUser('/jobs/new');

@@ -210,7 +210,7 @@ export async function startPayment(formData) {
         price_data: {
           currency: 'aud',
           unit_amount: b.posterPays,
-          product_data: { name: job.title.slice(0, 120), description: 'Includes the PitchIn booking fee. Held until you mark the job complete.' },
+          product_data: { name: job.title.slice(0, 120), description: 'Includes the GigPop booking fee. Held until you mark the job complete.' },
         },
       },
     ],

@@ -1,4 +1,4 @@
--- PitchIn database. Paste all of this into Supabase > SQL Editor and click Run.
+-- GigPop database. Paste all of this into Supabase > SQL Editor and click Run.
 
 -- ---------- Profiles ----------
 create table public.profiles (

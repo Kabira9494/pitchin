@@ -21,7 +21,7 @@ export default async function ProfilePage({ params }) {
 
   return (
     <div style={{ maxWidth: 680 }}>
-      <h1>{profile.full_name || 'PitchIn member'}</h1>
+      <h1>{profile.full_name || 'GigPop member'}</h1>
       <p className="muted">
         {profile.suburb ? `${profile.suburb}, ` : ''}member since {shortDate(profile.created_at)}
       </p>

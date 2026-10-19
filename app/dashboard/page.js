@@ -7,7 +7,7 @@ import { money } from '@/lib/format';
 import { updateProfile } from './actions';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Dashboard | PitchIn' };
+export const metadata = { title: 'Dashboard | GigPop' };
 
 async function refreshPayoutStatus(userId, payout) {
   if (!payout?.stripe_account_id || payout.payouts_enabled) return payout;

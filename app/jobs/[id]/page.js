@@ -207,7 +207,7 @@ export default async function JobPage({ params, searchParams }) {
                     <label>
                       Your price for the whole job (AUD)
                       <input name="amount" inputMode="decimal" required defaultValue={(job.budget_cents / 100).toString()} />
-                      <span className="hint">PitchIn keeps 10%, so you'll receive 90% of this.</span>
+                      <span className="hint">GigPop keeps 10%, so you'll receive 90% of this.</span>
                     </label>
                   )}
                   <label>
@@ -229,7 +229,7 @@ export default async function JobPage({ params, searchParams }) {
               <p className="notice">You got the job. The poster will pay next. Don't start until it says "Paid".</p>
             )}
             {isWorker && job.status === 'paid' && (
-              <p className="notice">Paid and held by PitchIn. Do the job, and you'll be paid once they mark it complete.</p>
+              <p className="notice">Paid and held by GigPop. Do the job, and you'll be paid once they mark it complete.</p>
             )}
 
             {/* Poster */}

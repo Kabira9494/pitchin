@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { signUp } from '@/app/auth/actions';
 
-export const metadata = { title: 'Create an account | PitchIn' };
+export const metadata = { title: 'Create an account | GigPop' };
 
 export default function SignupPage({ searchParams }) {
   return (

@@ -1,9 +1,6 @@
-# PitchIn
+# GigPop
 
-A job marketplace like Airtasker. People post jobs (a few hours, one day, short term or full time), others make offers or apply, and the site takes a cut of every paid job.
-
-"PitchIn" is a placeholder name. Change it in `app/layout.js` and the page titles whenever you like.
-
+A local jobs marketplace. People post jobs (a few hours, one day, short term or full time), others make offers or apply, and the site takes a small fee on every paid job.
 ## How the site earns money
 
 All the numbers live in `lib/fees.js`.

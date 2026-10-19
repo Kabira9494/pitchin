@@ -69,7 +69,7 @@ export default function NewJobForm({ listingFee }) {
         </p>
       ) : (
         <p className="hint">
-          Posting is free. When you accept an offer, you pay through PitchIn and the money is held until you mark the job complete.
+          Posting is free. When you accept an offer, you pay through GigPop and the money is held until you mark the job complete.
         </p>
       )}
 

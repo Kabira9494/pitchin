@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { signIn } from '@/app/auth/actions';
 
-export const metadata = { title: 'Log in | PitchIn' };
+export const metadata = { title: 'Log in | GigPop' };
 
 export default function LoginPage({ searchParams }) {
   return (
