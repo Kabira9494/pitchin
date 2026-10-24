@@ -5,6 +5,7 @@ import { getStripe } from '@/lib/stripe';
 import { statusLabel } from '@/lib/jobs';
 import { money } from '@/lib/format';
 import { updateProfile } from './actions';
+import SubmitButton from '@/components/SubmitButton';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Dashboard | GigPop' };
@@ -88,7 +89,7 @@ export default async function Dashboard({ searchParams }) {
               About you
               <textarea name="bio" defaultValue={profile?.bio} maxLength={1000} style={{ minHeight: 90 }} placeholder="Skills, experience, what you're good at" />
             </label>
-            <button className="btn btn-quiet">Save profile</button>
+            <SubmitButton className="btn btn-quiet" pendingText="Saving…">Save profile</SubmitButton>
           </form>
           <p><Link href={`/profile/${user.id}`}>See your public profile</Link></p>
         </section>

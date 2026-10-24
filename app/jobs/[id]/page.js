@@ -15,6 +15,7 @@ import {
   leaveReview,
   payListingFee,
 } from '@/app/jobs/actions';
+import SubmitButton from '@/components/SubmitButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -110,7 +111,7 @@ export default async function JobPage({ params, searchParams }) {
                     <form action={acceptOffer}>
                       <input type="hidden" name="job_id" value={job.id} />
                       <input type="hidden" name="offer_id" value={o.id} />
-                      <button className="btn btn-small">{isTask ? 'Accept offer' : 'Hire'}</button>
+                      <SubmitButton className="btn btn-small" pendingText="Accepting…">{isTask ? 'Accept offer' : 'Hire'}</SubmitButton>
                     </form>
                   ) : (
                     <span className="status">{o.status === 'accepted' ? (isTask ? 'Accepted' : 'Hired') : o.status === 'declined' ? 'Not chosen' : ''}</span>
@@ -138,7 +139,7 @@ export default async function JobPage({ params, searchParams }) {
                   Your message
                   <textarea name="body" required maxLength={2000} style={{ minHeight: 80 }} />
                 </label>
-                <button className="btn btn-quiet">Send message</button>
+                <SubmitButton className="btn btn-quiet" pendingText="Sending…">Send message</SubmitButton>
               </form>
             </section>
           )}
@@ -162,7 +163,7 @@ export default async function JobPage({ params, searchParams }) {
                   Comment
                   <textarea name="comment" maxLength={1000} style={{ minHeight: 80 }} />
                 </label>
-                <button className="btn">Post review</button>
+                <SubmitButton pendingText="Posting…">Post review</SubmitButton>
               </form>
             </section>
           )}
@@ -214,7 +215,7 @@ export default async function JobPage({ params, searchParams }) {
                     {isTask ? 'Why are you a good fit?' : 'Tell them about yourself'}
                     <textarea name="message" required minLength={10} maxLength={2000} style={{ minHeight: 100 }} />
                   </label>
-                  <button className="btn btn-full">{isTask ? 'Make offer' : 'Apply'}</button>
+                  <SubmitButton className="btn btn-full" pendingText="Sending…">{isTask ? 'Make offer' : 'Apply'}</SubmitButton>
                 </form>
               )
             )}
@@ -237,7 +238,7 @@ export default async function JobPage({ params, searchParams }) {
               <form action={payListingFee}>
                 <input type="hidden" name="job_id" value={job.id} />
                 <p>Pay the {money(LISTING_FEE_CENTS)} listing fee to publish this job.</p>
-                <button className="btn btn-wattle btn-full">Pay and publish</button>
+                <SubmitButton className="btn btn-wattle btn-full" pendingText="Opening payment…">Pay and publish</SubmitButton>
               </form>
             )}
             {isPoster && job.status === 'assigned' && isTask && accepted && (
@@ -247,19 +248,19 @@ export default async function JobPage({ params, searchParams }) {
               <form action={completeJob}>
                 <input type="hidden" name="job_id" value={job.id} />
                 <p>Happy with the work? This sends the payment to {accepted?.worker?.full_name || 'the worker'}.</p>
-                <button className="btn btn-full">Mark complete and pay</button>
+                <SubmitButton className="btn btn-full" pendingText="Sending payment…" confirm="Send the payment to the worker now? Only do this once the job is done.">Mark complete and pay</SubmitButton>
               </form>
             )}
             {isPoster && job.status === 'assigned' && !isTask && (
               <form action={completeJob}>
                 <input type="hidden" name="job_id" value={job.id} />
-                <button className="btn btn-full">Mark role as filled</button>
+                <SubmitButton className="btn btn-full" pendingText="Saving…">Mark role as filled</SubmitButton>
               </form>
             )}
             {isPoster && ['draft', 'open', 'assigned'].includes(job.status) && (
               <form action={cancelJob} style={{ marginTop: 12 }}>
                 <input type="hidden" name="job_id" value={job.id} />
-                <button className="btn btn-danger btn-full">Cancel job</button>
+                <SubmitButton className="btn btn-danger btn-full" pendingText="Cancelling…" confirm="Cancel this job? People who made offers will be told it’s no longer available.">Cancel job</SubmitButton>
               </form>
             )}
           </div>
@@ -282,7 +283,7 @@ function PayBox({ job, offer }) {
         </tbody>
       </table>
       <p className="hint">We hold the money until you mark the job complete.</p>
-      <button className="btn btn-wattle btn-full">Pay {money(b.posterPays)}</button>
+      <SubmitButton className="btn btn-wattle btn-full" pendingText="Opening secure payment…">Pay {money(b.posterPays)}</SubmitButton>
     </form>
   );
 }

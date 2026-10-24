@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Archivo } from 'next/font/google';
 import { getUser } from '@/lib/auth';
 import { signOut } from '@/app/auth/actions';
+import SubmitButton from '@/components/SubmitButton';
 
 const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo' });
 
@@ -28,7 +29,7 @@ export default async function RootLayout({ children }) {
                 <>
                   <Link href="/dashboard">Dashboard</Link>
                   <form action={signOut}>
-                    <button className="linklike">Log out</button>
+                    <SubmitButton className="linklike" pendingText="Logging out…">Log out</SubmitButton>
                   </form>
                 </>
               ) : (

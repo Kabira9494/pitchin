@@ -33,7 +33,9 @@ async function acceptedWorkerId(admin, job) {
 
 // ---------- Posting ----------
 
-export async function createJob(formData) {
+// Used with useFormState on the Post a job form: problems come back as { error }
+// so the form keeps everything the person typed.
+export async function createJob(prevState, formData) {
   const { supabase, user } = await requireUser('/jobs/new');
 
   const job_type = String(formData.get('job_type') || '');
@@ -44,17 +46,17 @@ export async function createJob(formData) {
   const starts_on = String(formData.get('starts_on') || '') || null;
   const pay = toCents(formData.get('pay'));
 
-  if (!JOB_TYPES.includes(job_type)) fail('/jobs/new', 'Choose how long the job is.');
-  if (title.length < 5 || title.length > 120) fail('/jobs/new', 'Give the job a title between 5 and 120 characters.');
-  if (description.length < 20) fail('/jobs/new', 'Describe the job in at least 20 characters so people know what is involved.');
-  if (!suburb && !remote) fail('/jobs/new', 'Add a suburb, or tick "Can be done remotely".');
-  if (!(pay >= 1000)) fail('/jobs/new', 'Pay must be at least $10.');
+  if (!JOB_TYPES.includes(job_type)) return { error: 'Choose how long the job is.' };
+  if (title.length < 5 || title.length > 120) return { error: 'Give the job a title between 5 and 120 characters.' };
+  if (description.length < 20) return { error: 'Add a bit more detail about the job (at least 20 characters).' };
+  if (!suburb && !remote) return { error: 'Add a suburb, or tick "Can be done remotely".' };
+  if (!(pay >= 1000)) return { error: 'Pay must be at least $10.' };
 
   let budget_cents = pay;
   let hours = null;
   if (job_type === 'hourly') {
     const h = Number(formData.get('hours'));
-    if (!(h >= 1 && h <= 80)) fail('/jobs/new', 'Add roughly how many hours the job takes, between 1 and 80.');
+    if (!(h >= 1 && h <= 80)) return { error: 'Add roughly how many hours the job takes, between 1 and 80.' };
     hours = Math.round(h * 2) / 2;
     budget_cents = Math.round(pay * hours);
   }
@@ -65,8 +67,12 @@ export async function createJob(formData) {
     .insert({ poster_id: user.id, title, description, job_type, budget_cents, hours, suburb: suburb || 'Remote', remote, starts_on, status })
     .select('id')
     .single();
-  if (error) fail('/jobs/new', `The job could not be saved: ${error.message}`);
+  if (error) {
+    console.error('createJob failed', error);
+    return { error: 'Your job couldn’t be saved. Please check the details and try again.' };
+  }
 
+  revalidatePath('/');
   if (job_type === 'full_time') await sendToListingCheckout(data.id, title, user);
   redirect(`/jobs/${data.id}`);
 }

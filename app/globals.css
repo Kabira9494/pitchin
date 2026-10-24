@@ -173,3 +173,19 @@ textarea { min-height: 120px; resize: vertical; }
 .earned { font-weight: 800; font-stretch: 125%; font-size: 2rem; }
 
 .stars { color: #b8860b; letter-spacing: 2px; }
+
+/* Feedback while something is happening */
+.btn:disabled, .linklike:disabled { opacity: 0.7; cursor: progress; }
+.btn[aria-busy='true']::before {
+  content: ''; width: 14px; height: 14px; margin-right: 8px; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent; animation: spin 0.7s linear infinite;
+}
+.page-loading { display: flex; align-items: center; gap: 12px; padding: 48px 0; color: var(--ink-soft); font-weight: 500; }
+.spinner {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 3px solid var(--gum-soft); border-top-color: var(--gum); animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .spinner, .btn[aria-busy='true']::before { animation-duration: 2s; }
+}

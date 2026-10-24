@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getUser } from '@/lib/auth';
 import { JOB_TYPES, TYPE_LABELS } from '@/lib/jobs';
 import JobRow from '@/components/JobRow';
+import SubmitButton from '@/components/SubmitButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,7 +41,7 @@ export default async function Home({ searchParams }) {
           {type && <input type="hidden" name="type" value={type} />}
           <input name="q" defaultValue={q} placeholder="What kind of work? e.g. cleaning, moving" aria-label="Search jobs" />
           <input name="where" defaultValue={where} placeholder="Suburb" aria-label="Suburb" />
-          <button className="btn">Search</button>
+          <SubmitButton pendingText="Searching…">Search</SubmitButton>
         </form>
         <nav className="chips" aria-label="Job length">
           <Link href={filterHref({ q, where }, null)} className="chip" aria-current={!type ? 'page' : undefined}>
