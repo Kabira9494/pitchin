@@ -62,7 +62,15 @@ cp .env.example .env.local
 
    Copy the `whsec_...` secret it prints into `STRIPE_WEBHOOK_SECRET`. Keep that window open while you test.
 
-### 4. Run it
+### 4. Email (Resend)
+
+This sends the alerts: a new offer, an accepted offer, a payment, a finished job, a new message. It's optional — leave `RESEND_API_KEY` blank and the site runs fine, it just doesn't send email.
+
+1. Sign up at resend.com and create an API key. Put it in `RESEND_API_KEY`.
+2. To send from `noreply@getgigpop.com`, add getgigpop.com under Domains in Resend and add the DNS records it gives you at Namecheap. Once it shows "Verified", keep `EMAIL_FROM=GigPop <noreply@getgigpop.com>`.
+3. To try it before the domain is verified, set `EMAIL_FROM=GigPop <onboarding@resend.dev>` — Resend's sandbox only delivers to the email you signed up with, which is enough for testing.
+
+### 5. Run it
 
 ```bash
 npm run dev
@@ -113,6 +121,7 @@ app/profile/[id]/            Public profile with reviews
 app/api/stripe/connect       Sends workers to Stripe to add their bank
 app/api/stripe/webhook       Stripe tells the site when a payment succeeds
 lib/fees.js                  Your fees
+lib/email.js                 The alert emails (offers, payments, messages)
 supabase/schema.sql          Database tables and security rules
 ```
 
@@ -126,7 +135,6 @@ supabase/schema.sql          Database tables and security rules
 ## Good next steps
 
 - Photos on jobs (Supabase Storage)
-- Email alerts when someone makes an offer (Resend or Supabase functions)
 - An admin page for disputes and refunds
 - Live chat updates (Supabase Realtime)
 - A phone app later, with React Native or Expo using the same database
