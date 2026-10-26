@@ -8,6 +8,7 @@ import { getStripe } from '@/lib/stripe';
 import { siteUrl } from '@/lib/site';
 import { JOB_TYPES } from '@/lib/jobs';
 import { taskBreakdown, LISTING_FEE_CENTS } from '@/lib/fees';
+import { notifyNewOffer, notifyOfferAccepted, notifyJobCompleted, notifyNewMessage } from '@/lib/email';
 
 const enc = encodeURIComponent;
 
@@ -143,6 +144,12 @@ export async function makeOffer(formData) {
   const { error } = await supabase.from('offers').insert({ job_id: job.id, worker_id: user.id, amount_cents, message });
   if (error) fail(path, error.code === '23505' ? 'You have already made an offer on this job.' : `Your offer could not be sent: ${error.message}`);
 
+  try {
+    await notifyNewOffer(admin, { job, amount_cents, message });
+  } catch (e) {
+    console.error('notifyNewOffer failed', e);
+  }
+
   revalidatePath(path);
   redirect(path);
 }
@@ -171,6 +178,12 @@ export async function acceptOffer(formData) {
 
   await admin.from('offers').update({ status: 'accepted' }).eq('id', offer.id);
   await admin.from('offers').update({ status: 'declined' }).eq('job_id', job.id).eq('status', 'pending');
+
+  try {
+    await notifyOfferAccepted(admin, { job, worker_id: offer.worker_id });
+  } catch (e) {
+    console.error('notifyOfferAccepted failed', e);
+  }
 
   revalidatePath(path);
   redirect(path);
@@ -272,6 +285,12 @@ if (job.status === 'completed') redirect(path + '?done=1');
   await admin.from('payments').update({ status: 'released', stripe_transfer_id: transfer.id }).eq('id', payment.id);
   await admin.from('jobs').update({ status: 'completed' }).eq('id', job.id);
 
+  try {
+    await notifyJobCompleted(admin, { job, worker_id: payment.payee_id, payout_cents: payment.payout_cents });
+  } catch (e) {
+    console.error('notifyJobCompleted failed', e);
+  }
+
   revalidatePath(path);
   redirect(`${path}?done=1`);
 }
@@ -305,6 +324,18 @@ export async function sendMessage(formData) {
 
   const { error } = await supabase.from('messages').insert({ job_id: jobId, sender_id: user.id, body });
   if (error) fail(path, 'Only the poster and the assigned worker can message about this job.');
+
+  try {
+    const admin = createAdminClient();
+    const job = await loadJob(admin, jobId);
+    if (job) {
+      const workerId = await acceptedWorkerId(admin, job);
+      const recipient_id = user.id === job.poster_id ? workerId : job.poster_id;
+      if (recipient_id) await notifyNewMessage(admin, { job, recipient_id, sender_id: user.id, body });
+    }
+  } catch (e) {
+    console.error('notifyNewMessage failed', e);
+  }
 
   revalidatePath(path);
   redirect(`${path}#messages`);

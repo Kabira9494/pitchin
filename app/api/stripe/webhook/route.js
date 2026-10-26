@@ -1,5 +1,6 @@
 import { getStripe } from '@/lib/stripe';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { notifyJobPaid } from '@/lib/email';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -41,8 +42,24 @@ async function handleCheckout(session) {
   const stripeFields = { stripe_payment_intent: session.payment_intent, stripe_charge_id: chargeId };
 
   if (kind === 'task') {
-    await admin.from('payments').update({ status: 'held', ...stripeFields }).eq('id', payment_id).eq('status', 'pending');
+    // Only the first delivery flips pending -> held; later Stripe retries match
+    // nothing, so the worker is emailed exactly once.
+    const { data: paid } = await admin
+      .from('payments')
+      .update({ status: 'held', ...stripeFields })
+      .eq('id', payment_id)
+      .eq('status', 'pending')
+      .select('payee_id')
+      .maybeSingle();
     await admin.from('jobs').update({ status: 'paid' }).eq('id', job_id).eq('status', 'assigned');
+    if (paid?.payee_id) {
+      try {
+        const { data: job } = await admin.from('jobs').select('id, title, job_type').eq('id', job_id).maybeSingle();
+        if (job) await notifyJobPaid(admin, { job, worker_id: paid.payee_id });
+      } catch (e) {
+        console.error('notifyJobPaid failed', e);
+      }
+    }
   } else if (kind === 'listing') {
     await admin.from('payments').update({ status: 'released', ...stripeFields }).eq('id', payment_id).eq('status', 'pending');
     await admin.from('jobs').update({ status: 'open' }).eq('id', job_id).eq('status', 'draft');
