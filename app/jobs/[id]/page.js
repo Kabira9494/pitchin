@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getUser } from '@/lib/auth';
-import { TYPE_LABELS, statusLabel } from '@/lib/jobs';
+import { TYPE_LABELS, statusLabel, categoryLabel } from '@/lib/jobs';
 import { money, payParts, shortDate } from '@/lib/format';
 import { taskBreakdown, LISTING_FEE_CENTS } from '@/lib/fees';
 import Stars from '@/components/Stars';
@@ -84,7 +84,10 @@ export default async function JobPage({ params, searchParams }) {
       <div className="job-layout">
         <article>
           <header className="job-head">
-            <span className="tag">{TYPE_LABELS[job.job_type]}</span>
+            <span className="tags">
+              <span className="tag">{TYPE_LABELS[job.job_type]}</span>
+              {job.category && <span className="tag tag-cat">{categoryLabel(job.category)}</span>}
+            </span>
             <h1>{job.title}</h1>
             <p className="job-meta">
               Posted by <Link href={`/profile/${job.poster.id}`}>{job.poster.full_name || 'a member'}</Link>

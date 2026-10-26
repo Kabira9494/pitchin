@@ -41,6 +41,7 @@ create table public.jobs (
   title text not null check (char_length(title) between 5 and 120),
   description text not null check (char_length(description) between 20 and 5000),
   job_type public.job_type not null,
+  category text not null default 'other', -- what kind of work: see CATEGORIES in lib/jobs.js
   budget_cents integer not null check (budget_cents >= 1000), -- total price, or yearly salary for full time
   hours numeric(4,1) check (hours is null or hours between 1 and 80), -- hourly jobs only
   suburb text not null,
@@ -51,6 +52,7 @@ create table public.jobs (
   created_at timestamptz not null default now()
 );
 create index jobs_open_idx on public.jobs (status, created_at desc);
+create index jobs_category_idx on public.jobs (category);
 
 create table public.offers (
   id uuid primary key default gen_random_uuid(),

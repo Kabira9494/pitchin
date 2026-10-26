@@ -6,7 +6,7 @@ import { requireUser } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getStripe } from '@/lib/stripe';
 import { siteUrl } from '@/lib/site';
-import { JOB_TYPES } from '@/lib/jobs';
+import { JOB_TYPES, CATEGORY_SLUGS } from '@/lib/jobs';
 import { taskBreakdown, LISTING_FEE_CENTS } from '@/lib/fees';
 import { notifyNewOffer, notifyOfferAccepted, notifyJobCompleted, notifyNewMessage } from '@/lib/email';
 
@@ -40,6 +40,7 @@ export async function createJob(prevState, formData) {
   const { supabase, user } = await requireUser('/jobs/new');
 
   const job_type = String(formData.get('job_type') || '');
+  const category = String(formData.get('category') || '');
   const title = String(formData.get('title') || '').trim();
   const description = String(formData.get('description') || '').trim();
   const suburb = String(formData.get('suburb') || '').trim();
@@ -48,6 +49,7 @@ export async function createJob(prevState, formData) {
   const pay = toCents(formData.get('pay'));
 
   if (!JOB_TYPES.includes(job_type)) return { error: 'Choose how long the job is.' };
+  if (!CATEGORY_SLUGS.includes(category)) return { error: 'Choose a category for the job.' };
   if (title.length < 5 || title.length > 120) return { error: 'Give the job a title between 5 and 120 characters.' };
   if (description.length < 20) return { error: 'Add a bit more detail about the job (at least 20 characters).' };
   if (!suburb && !remote) return { error: 'Add a suburb, or tick "Can be done remotely".' };
@@ -65,7 +67,7 @@ export async function createJob(prevState, formData) {
   const status = job_type === 'full_time' ? 'draft' : 'open';
   const { data, error } = await supabase
     .from('jobs')
-    .insert({ poster_id: user.id, title, description, job_type, budget_cents, hours, suburb: suburb || 'Remote', remote, starts_on, status })
+    .insert({ poster_id: user.id, title, description, job_type, category, budget_cents, hours, suburb: suburb || 'Remote', remote, starts_on, status })
     .select('id')
     .single();
   if (error) {
