@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useFormState } from 'react-dom';
 import { createJob } from '@/app/jobs/actions';
-import { JOB_TYPES, TYPE_LABELS } from '@/lib/jobs';
+import { JOB_TYPES, TYPE_LABELS, CATEGORIES } from '@/lib/jobs';
 import SubmitButton from '@/components/SubmitButton';
 
 const PAY_LABEL = {
@@ -25,6 +25,7 @@ export default function NewJobForm({ listingFee }) {
 
   // Controlled fields, so nothing is lost if the server sends back a problem.
   const [type, setType] = useState('one_day');
+  const [category, setCategory] = useState('');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [suburb, setSuburb] = useState('');
@@ -53,6 +54,20 @@ export default function NewJobForm({ listingFee }) {
           </label>
         ))}
       </fieldset>
+
+      <label>
+        Category
+        <select name="category" value={category} onChange={(e) => setCategory(e.target.value)} required>
+          <option value="" disabled>
+            Choose a category
+          </option>
+          {CATEGORIES.map((c) => (
+            <option key={c.slug} value={c.slug}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+      </label>
 
       <label>
         Job title

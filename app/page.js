@@ -1,33 +1,39 @@
 import Link from 'next/link';
 import { getUser } from '@/lib/auth';
-import { JOB_TYPES, TYPE_LABELS } from '@/lib/jobs';
+import { JOB_TYPES, TYPE_LABELS, CATEGORIES, CATEGORY_SLUGS } from '@/lib/jobs';
 import JobRow from '@/components/JobRow';
 import SubmitButton from '@/components/SubmitButton';
 
 export const dynamic = 'force-dynamic';
 
-function filterHref(params, type) {
+// Build a home-page link, keeping the current filters and changing only the
+// ones passed in `changes` (set a key to null to clear it).
+function filterHref(current, changes = {}) {
+  const merged = { ...current, ...changes };
   const p = new URLSearchParams();
-  if (params.q) p.set('q', params.q);
-  if (params.where) p.set('where', params.where);
-  if (type) p.set('type', type);
+  for (const key of ['q', 'where', 'type', 'cat']) {
+    if (merged[key]) p.set(key, merged[key]);
+  }
   const s = p.toString();
   return s ? `/?${s}` : '/';
 }
 
 export default async function Home({ searchParams }) {
   const type = JOB_TYPES.includes(searchParams.type) ? searchParams.type : null;
+  const cat = CATEGORY_SLUGS.includes(searchParams.cat) ? searchParams.cat : null;
   const q = String(searchParams.q || '').trim().slice(0, 80);
   const where = String(searchParams.where || '').trim().slice(0, 60);
+  const current = { q, where, type, cat };
 
   const { supabase } = await getUser();
   let query = supabase
     .from('jobs')
-    .select('id, title, job_type, budget_cents, hours, suburb, remote, starts_on, created_at')
+    .select('id, title, job_type, category, budget_cents, hours, suburb, remote, starts_on, created_at')
     .eq('status', 'open')
     .order('created_at', { ascending: false })
     .limit(50);
   if (type) query = query.eq('job_type', type);
+  if (cat) query = query.eq('category', cat);
   if (q) query = query.ilike('title', `%${q}%`);
   if (where) query = query.ilike('suburb', `%${where}%`);
   const { data: jobs, error } = await query;
@@ -39,16 +45,27 @@ export default async function Home({ searchParams }) {
         <p>Jobs near you, from a couple of hours to full time.</p>
         <form className="search" action="/" role="search">
           {type && <input type="hidden" name="type" value={type} />}
+          {cat && <input type="hidden" name="cat" value={cat} />}
           <input name="q" defaultValue={q} placeholder="What kind of work? e.g. cleaning, moving" aria-label="Search jobs" />
           <input name="where" defaultValue={where} placeholder="Suburb" aria-label="Suburb" />
           <SubmitButton pendingText="Searching…">Search</SubmitButton>
         </form>
+        <nav className="chips" aria-label="Category">
+          <Link href={filterHref(current, { cat: null })} className="chip" aria-current={!cat ? 'page' : undefined}>
+            All categories
+          </Link>
+          {CATEGORIES.map((c) => (
+            <Link key={c.slug} href={filterHref(current, { cat: c.slug })} className="chip" aria-current={cat === c.slug ? 'page' : undefined}>
+              {c.label}
+            </Link>
+          ))}
+        </nav>
         <nav className="chips" aria-label="Job length">
-          <Link href={filterHref({ q, where }, null)} className="chip" aria-current={!type ? 'page' : undefined}>
-            All jobs
+          <Link href={filterHref(current, { type: null })} className="chip" aria-current={!type ? 'page' : undefined}>
+            Any length
           </Link>
           {JOB_TYPES.map((t) => (
-            <Link key={t} href={filterHref({ q, where }, t)} className="chip" aria-current={type === t ? 'page' : undefined}>
+            <Link key={t} href={filterHref(current, { type: t })} className="chip" aria-current={type === t ? 'page' : undefined}>
               {TYPE_LABELS[t]}
             </Link>
           ))}

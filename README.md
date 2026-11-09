@@ -44,6 +44,7 @@ cp .env.example .env.local
 
 1. Create a project at supabase.com. Choose the Sydney region.
 2. Open SQL Editor, paste everything in `supabase/schema.sql`, and click Run.
+   - **Already have a database from before categories?** Also run `supabase/add-categories.sql` once. Without it, posting a job will fail because the `category` column is missing.
 3. Go to Project Settings > API. Copy the Project URL, the `anon` key and the `service_role` key into `.env.local`.
 4. Go to Authentication > URL Configuration.
    - Site URL: `http://localhost:3000` (change to your real address later)
