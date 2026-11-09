@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
   <defs>
     <linearGradient id="t" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#17a657"/>
-      <stop offset="1" stop-color="#37e07f"/>
+      <stop offset="0" stop-color="#12cc6a"/>
+      <stop offset="1" stop-color="#43ea8b"/>
     </linearGradient>
   </defs>
   <rect x="0" y="0" width="48" height="48" rx="10" fill="url(#t)"/>

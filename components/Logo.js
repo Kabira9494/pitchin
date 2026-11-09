@@ -13,8 +13,8 @@ export function RooMark({ size = 30, className = '' }) {
     >
       <defs>
         <linearGradient id="rooGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1aa65a" />
-          <stop offset="1" stopColor="#37e07f" />
+          <stop offset="0" stopColor="#12cc6a" />
+          <stop offset="1" stopColor="#43ea8b" />
         </linearGradient>
       </defs>
       <ellipse cx="16.5" cy="12" rx="3" ry="8" fill="url(#rooGrad)" transform="rotate(-14 16.5 12)" />
@@ -25,9 +25,9 @@ export function RooMark({ size = 30, className = '' }) {
       />
       <ellipse cx="20" cy="24" rx="3.1" ry="3.7" fill="#fff" />
       <ellipse cx="28" cy="24" rx="3.1" ry="3.7" fill="#fff" />
-      <circle cx="20.7" cy="25.2" r="1.6" fill="#0f3d24" />
-      <circle cx="28.7" cy="25.2" r="1.6" fill="#0f3d24" />
-      <ellipse cx="24" cy="33.5" rx="2.4" ry="1.9" fill="#0f3d24" />
+      <circle cx="20.7" cy="25.2" r="1.6" fill="#0a3a22" />
+      <circle cx="28.7" cy="25.2" r="1.6" fill="#0a3a22" />
+      <ellipse cx="24" cy="33.5" rx="2.4" ry="1.9" fill="#0a3a22" />
     </svg>
   );
 }

@@ -23,9 +23,7 @@ export default async function RootLayout({ children }) {
           <div className="wrap header-row">
             <Link href="/" className="logo">
               <RooMark size={30} />
-              <span className="logo-word">
-                <span className="lw-g">Gig</span><span className="lw-p">Pop</span>
-              </span>
+              <span className="logo-word">GigPop</span>
             </Link>
             <nav className="nav" aria-label="Main">
               <Link href="/">Find work</Link>
