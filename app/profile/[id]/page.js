@@ -12,7 +12,7 @@ export default async function ProfilePage({ params }) {
 
   const { data: reviews } = await supabase
     .from('reviews')
-    .select('id, rating, comment, created_at')
+    .select('id, rating, comment, created_at, reviewer:reviewer_id (full_name)')
     .eq('reviewee_id', profile.id)
     .order('created_at', { ascending: false });
 
@@ -39,7 +39,10 @@ export default async function ProfilePage({ params }) {
           <h2>Reviews</h2>
           {reviews.map((r) => (
             <div key={r.id} className="offer">
-              <Stars rating={r.rating} /> <span className="muted">{shortDate(r.created_at)}</span>
+              <Stars rating={r.rating} />{' '}
+              <span className="muted">
+                {(r.reviewer?.full_name || '').trim() || 'A GigPop member'} · {shortDate(r.created_at)}
+              </span>
               {r.comment && <p>{r.comment}</p>}
             </div>
           ))}

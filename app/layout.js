@@ -43,7 +43,13 @@ export default async function RootLayout({ children }) {
         </header>
         <main className="wrap main">{children}</main>
         <footer className="site-footer">
-          <div className="wrap">GigPop connects people with local work. Payments are handled securely by Stripe.</div>
+          <div className="wrap footer-row">
+            <span>GigPop connects people with local work. Payments are handled securely by Stripe.</span>
+            <nav className="footer-links" aria-label="Legal">
+              <Link href="/terms">Terms</Link>
+              <Link href="/privacy">Privacy</Link>
+            </nav>
+          </div>
         </footer>
       </body>
     </html>
