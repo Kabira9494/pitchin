@@ -4,6 +4,7 @@ import { Archivo } from 'next/font/google';
 import { getUser } from '@/lib/auth';
 import { signOut } from '@/app/auth/actions';
 import SubmitButton from '@/components/SubmitButton';
+import { RooMark } from '@/components/Logo';
 
 const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo' });
 
@@ -21,7 +22,8 @@ export default async function RootLayout({ children }) {
         <header className="site-header">
           <div className="wrap header-row">
             <Link href="/" className="logo">
-              GigPop
+              <RooMark size={30} />
+              <span className="logo-word">GigPop</span>
             </Link>
             <nav className="nav" aria-label="Main">
               <Link href="/">Find work</Link>
