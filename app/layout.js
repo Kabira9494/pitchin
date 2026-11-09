@@ -11,6 +11,7 @@ const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-
 export const metadata = {
   title: 'GigPop | Find local work or get a hand',
   description: 'Post a job or pick up work, from a couple of hours to full time.',
+  verification: { google: 'NCyY1pCvi8NaJgQT4qiaxMny7A3ydhfDzLjk73qZbU8' },
 };
 
 export default async function RootLayout({ children }) {
