@@ -52,6 +52,14 @@ p { max-width: 68ch; }
 .nav a:not(.btn):hover { color: var(--gum); }
 .nav form { margin: 0; }
 .site-footer { border-top: 1px solid var(--line); padding: 24px 0; color: var(--ink-soft); font-size: 0.9rem; }
+.footer-row { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+.footer-links { display: flex; gap: 18px; }
+.footer-links a { color: var(--ink-soft); text-decoration: none; }
+.footer-links a:hover { color: var(--ink); text-decoration: underline; }
+.legal h2 { margin-top: 1.8rem; font-size: 1.15rem; }
+.legal ul { margin: 0.5rem 0 1rem; padding-left: 1.2rem; }
+.legal li { margin-bottom: 0.35rem; }
+.legal p { line-height: 1.6; }
 
 /* Buttons */
 .btn {
