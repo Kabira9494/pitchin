@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getUser } from '@/lib/auth';
 import { TYPE_LABELS, statusLabel, categoryLabel } from '@/lib/jobs';
-import { ratingsFor } from '@/lib/ratings';
+import { ratingsFor, isTopRated } from '@/lib/ratings';
 import { money, payParts, shortDate } from '@/lib/format';
 import { taskBreakdown, LISTING_FEE_CENTS } from '@/lib/fees';
 import Stars from '@/components/Stars';
@@ -15,6 +15,7 @@ import {
   sendMessage,
   leaveReview,
   payListingFee,
+  reportJob,
 } from '@/app/jobs/actions';
 import SubmitButton from '@/components/SubmitButton';
 
@@ -105,6 +106,7 @@ export default async function JobPage({ params, searchParams }) {
         <p className="notice">Payment received. It's held safely until you mark the job complete.</p>
       )}
       {searchParams.done && <p className="notice">Done. Payment is on its way to the worker. Leave them a review below.</p>}
+      {searchParams.reported && <p className="notice">Thanks — your report has been sent to the GigPop team. We’ll take a look.</p>}
 
       <div className="job-layout">
         <article>
@@ -121,6 +123,7 @@ export default async function JobPage({ params, searchParams }) {
                   {' '}<Stars rating={posterRating.avg} /> {posterRating.avg.toFixed(1)} ({posterRating.count})
                 </span>
               )}
+              {isTopRated(posterRating) && <span className="badge badge-top"> Top rated</span>}
               {', '}
               {job.remote ? 'remote' : job.suburb}
               {job.starts_on ? `, starts ${shortDate(job.starts_on)}` : ''}
@@ -211,6 +214,30 @@ export default async function JobPage({ params, searchParams }) {
                 </div>
               ))}
             </section>
+          )}
+
+          {user && !isPoster && (
+            <details className="report">
+              <summary>Report this job</summary>
+              <form action={reportJob} className="stack">
+                <input type="hidden" name="job_id" value={job.id} />
+                <label>
+                  Reason
+                  <select name="reason" defaultValue="">
+                    <option value="" disabled>Choose a reason</option>
+                    <option>Spam or not a real job</option>
+                    <option>Offensive or inappropriate</option>
+                    <option>Scam, or asking to pay off GigPop</option>
+                    <option>Something else</option>
+                  </select>
+                </label>
+                <label>
+                  Details (optional)
+                  <textarea name="details" maxLength={2000} style={{ minHeight: 70 }} />
+                </label>
+                <SubmitButton className="btn btn-quiet" pendingText="Sending…">Send report</SubmitButton>
+              </form>
+            </details>
           )}
         </article>
 

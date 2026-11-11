@@ -233,3 +233,17 @@ textarea { min-height: 120px; resize: vertical; }
 .ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
 .ticks li { padding-left: 30px; position: relative; line-height: 1.5; }
 .ticks li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--brand); font-weight: 800; }
+
+/* Badges, reports, nudges */
+.badge { display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+.badge-top { background: var(--gum-soft); color: var(--gum-dark); }
+.badge-top::before { content: "★ "; color: #e8a200; }
+h1 .badge-top { font-size: 0.5em; margin-left: 10px; }
+.report { margin-top: 24px; max-width: 460px; }
+.report > summary { cursor: pointer; color: var(--ink-soft); font-size: 0.9rem; font-weight: 600; list-style: none; }
+.report > summary::-webkit-details-marker { display: none; }
+.report > summary::before { content: "⚑ "; }
+.report > summary:hover { color: var(--danger); }
+.report[open] > summary { margin-bottom: 14px; color: var(--ink); }
+.report form { padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+.nudge { background: var(--wattle-soft); border-radius: var(--radius); padding: 10px 14px; font-size: 0.92rem; margin: 0 0 14px; }

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { TYPE_LABELS, categoryLabel } from '@/lib/jobs';
 import { payParts, shortDate } from '@/lib/format';
+import { isTopRated } from '@/lib/ratings';
 import Stars from '@/components/Stars';
 
 export default function JobRow({ job, rating }) {
@@ -13,6 +14,7 @@ export default function JobRow({ job, rating }) {
           <span className="tags">
             <span className="tag">{TYPE_LABELS[job.job_type]}</span>
             {job.category && <span className="tag tag-cat">{categoryLabel(job.category)}</span>}
+            {isTopRated(rating) && <span className="tag badge-top">Top rated</span>}
           </span>
           <h3>{job.title}</h3>
           <p className="job-meta">
