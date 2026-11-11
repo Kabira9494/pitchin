@@ -44,7 +44,7 @@ export default async function Home({ searchParams }) {
   return (
     <>
       <section className="hero">
-        <h1>Get it done, or get paid to do it.</h1>
+        <h1>Get it done, or get paid to do it<span className="dot">.</span></h1>
         <p>Jobs near you, from a couple of hours to full time.</p>
         <form className="search" action="/" role="search">
           {type && <input type="hidden" name="type" value={type} />}
