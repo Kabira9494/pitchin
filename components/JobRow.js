@@ -9,7 +9,10 @@ export default function JobRow({ job, rating }) {
   const where = job.remote ? 'Remote' : job.suburb;
   return (
     <li>
-      <Link href={`/jobs/${job.id}`} className={`job-row type-${job.job_type}`}>
+      <Link href={`/jobs/${job.id}`} className={`job-row type-${job.job_type}${job.photos?.length ? ' has-thumb' : ''}`}>
+        {job.photos?.length > 0 && (
+          <img className="job-thumb" src={job.photos[0]} alt="" loading="lazy" />
+        )}
         <div>
           <span className="tags">
             <span className="tag">{TYPE_LABELS[job.job_type]}</span>

@@ -9,6 +9,7 @@ import { siteUrl } from '@/lib/site';
 import { JOB_TYPES, CATEGORY_SLUGS } from '@/lib/jobs';
 import { taskBreakdown, LISTING_FEE_CENTS } from '@/lib/fees';
 import { notifyNewOffer, notifyOfferAccepted, notifyJobCompleted, notifyNewMessage, notifyReport } from '@/lib/email';
+import { uploadImage } from '@/lib/uploads';
 
 const enc = encodeURIComponent;
 
@@ -64,10 +65,20 @@ export async function createJob(prevState, formData) {
     budget_cents = Math.round(pay * hours);
   }
 
+  let photos = [];
+  try {
+    for (const f of formData.getAll('photos').slice(0, 3)) {
+      const url = await uploadImage(`jobs/${user.id}`, f);
+      if (url) photos.push(url);
+    }
+  } catch (e) {
+    return { error: e.message || 'A photo could not be uploaded.' };
+  }
+
   const status = job_type === 'full_time' ? 'draft' : 'open';
   const { data, error } = await supabase
     .from('jobs')
-    .insert({ poster_id: user.id, title, description, job_type, category, budget_cents, hours, suburb: suburb || 'Remote', remote, starts_on, status })
+    .insert({ poster_id: user.id, title, description, job_type, category, budget_cents, hours, suburb: suburb || 'Remote', remote, starts_on, status, photos })
     .select('id')
     .single();
   if (error) {

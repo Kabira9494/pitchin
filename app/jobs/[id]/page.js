@@ -6,6 +6,7 @@ import { ratingsFor, isTopRated } from '@/lib/ratings';
 import { money, payParts, shortDate } from '@/lib/format';
 import { taskBreakdown, LISTING_FEE_CENTS } from '@/lib/fees';
 import Stars from '@/components/Stars';
+import Avatar from '@/components/Avatar';
 import {
   makeOffer,
   acceptOffer,
@@ -48,7 +49,7 @@ export default async function JobPage({ params, searchParams }) {
 
   const { data: job } = await supabase
     .from('jobs')
-    .select('*, poster:profiles(id, full_name)')
+    .select('*, poster:profiles(id, full_name, avatar_url)')
     .eq('id', params.id)
     .maybeSingle();
   if (!job) notFound();
@@ -116,19 +117,32 @@ export default async function JobPage({ params, searchParams }) {
               {job.category && <span className="tag tag-cat">{categoryLabel(job.category)}</span>}
             </span>
             <h1>{job.title}</h1>
-            <p className="job-meta">
-              Posted by <Link href={`/profile/${job.poster.id}`}>{job.poster.full_name || 'a member'}</Link>
-              {posterRating?.count > 0 && (
-                <span className="inline-rating">
-                  {' '}<Stars rating={posterRating.avg} /> {posterRating.avg.toFixed(1)} ({posterRating.count})
-                </span>
-              )}
-              {isTopRated(posterRating) && <span className="badge badge-top"> Top rated</span>}
-              {', '}
-              {job.remote ? 'remote' : job.suburb}
-              {job.starts_on ? `, starts ${shortDate(job.starts_on)}` : ''}
+            <p className="job-meta poster-line">
+              <Avatar src={job.poster.avatar_url} name={job.poster.full_name} size={30} />
+              <span>
+                Posted by <Link href={`/profile/${job.poster.id}`}>{job.poster.full_name || 'a member'}</Link>
+                {posterRating?.count > 0 && (
+                  <span className="inline-rating">
+                    {' '}<Stars rating={posterRating.avg} /> {posterRating.avg.toFixed(1)} ({posterRating.count})
+                  </span>
+                )}
+                {isTopRated(posterRating) && <span className="badge badge-top"> Top rated</span>}
+                {', '}
+                {job.remote ? 'remote' : job.suburb}
+                {job.starts_on ? `, starts ${shortDate(job.starts_on)}` : ''}
+              </span>
             </p>
           </header>
+
+          {job.photos?.length > 0 && (
+            <div className="job-photos">
+              {job.photos.map((url, i) => (
+                <a key={i} href={url} target="_blank" rel="noopener noreferrer" className="job-photo">
+                  <img src={url} alt={`${job.title} photo ${i + 1}`} loading="lazy" />
+                </a>
+              ))}
+            </div>
+          )}
 
           <p className="description">{job.description}</p>
 

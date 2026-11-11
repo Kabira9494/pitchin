@@ -6,6 +6,7 @@ create table public.profiles (
   full_name text not null default '',
   suburb text not null default '',
   bio text not null default '',
+  avatar_url text,
   created_at timestamptz not null default now()
 );
 
@@ -42,6 +43,7 @@ create table public.jobs (
   description text not null check (char_length(description) between 20 and 5000),
   job_type public.job_type not null,
   category text not null default 'other', -- what kind of work: see CATEGORIES in lib/jobs.js
+  photos text[] not null default '{}', -- public URLs of job photos
   budget_cents integer not null check (budget_cents >= 1000), -- total price, or yearly salary for full time
   hours numeric(4,1) check (hours is null or hours between 1 and 80), -- hourly jobs only
   suburb text not null,
@@ -175,3 +177,8 @@ alter table public.reports enable row level security;
 create policy "file a report" on public.reports for insert to authenticated
   with check (reporter_id = auth.uid());
 create index reports_created_idx on public.reports (created_at desc);
+
+-- Public bucket for profile pictures and job photos.
+insert into storage.buckets (id, name, public)
+values ('uploads', 'uploads', true)
+on conflict (id) do update set public = true;

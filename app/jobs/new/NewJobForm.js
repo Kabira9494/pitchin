@@ -151,6 +151,12 @@ export default function NewJobForm({ listingFee }) {
       </div>
       {total && <p className="hint">That’s about ${total.toFixed(2)} in total.</p>}
 
+      <label>
+        Photos <span className="hint">(optional, up to 3)</span>
+        <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple />
+        <span className="hint">A photo or two helps people understand the job. JPG, PNG or WebP, under 5 MB each.</span>
+      </label>
+
       {isFullTime ? (
         <p className="notice">Full-time listings cost {listingFee}. You’ll pay on the next screen, then your job goes live.</p>
       ) : (
