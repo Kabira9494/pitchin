@@ -8,7 +8,7 @@ import { getStripe } from '@/lib/stripe';
 import { siteUrl } from '@/lib/site';
 import { JOB_TYPES, CATEGORY_SLUGS } from '@/lib/jobs';
 import { taskBreakdown, LISTING_FEE_CENTS } from '@/lib/fees';
-import { notifyNewOffer, notifyOfferAccepted, notifyJobCompleted, notifyNewMessage } from '@/lib/email';
+import { notifyNewOffer, notifyOfferAccepted, notifyJobCompleted, notifyNewMessage, notifyReport } from '@/lib/email';
 
 const enc = encodeURIComponent;
 
@@ -366,4 +366,37 @@ export async function leaveReview(formData) {
 
   revalidatePath(path);
   redirect(path);
+}
+
+// ---------- Reporting ----------
+
+export async function reportJob(formData) {
+  const { supabase, user } = await requireUser('/');
+  const jobId = String(formData.get('job_id') || '');
+  const reason = String(formData.get('reason') || '').trim();
+  const details = String(formData.get('details') || '').trim().slice(0, 2000);
+  const path = `/jobs/${jobId}`;
+  if (!reason) fail(path, 'Choose a reason for the report.');
+
+  const admin = createAdminClient();
+  const job = await loadJob(admin, jobId);
+  if (!job) fail(path, 'That job could not be found.');
+
+  const { error } = await supabase.from('reports').insert({
+    reporter_id: user.id,
+    job_id: jobId,
+    reported_user_id: job.poster_id,
+    reason,
+    details: details || null,
+  });
+  if (error) fail(path, 'Your report could not be sent. Please try again.');
+
+  try {
+    const { data: profile } = await admin.from('profiles').select('full_name').eq('id', user.id).maybeSingle();
+    await notifyReport({ reporter: { name: profile?.full_name, email: user.email }, job, reason, details });
+  } catch (e) {
+    console.error('notifyReport failed', e);
+  }
+
+  redirect(`${path}?reported=1`);
 }

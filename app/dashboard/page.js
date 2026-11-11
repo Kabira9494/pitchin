@@ -76,6 +76,9 @@ export default async function Dashboard({ searchParams }) {
 
         <section className="panel">
           <h2>Your profile</h2>
+          {(!profile?.bio?.trim() || !profile?.suburb?.trim()) && (
+            <p className="nudge">Add your suburb and a short bio — people are more likely to pick someone whose profile feels complete.</p>
+          )}
           <form action={updateProfile} className="stack">
             <label>
               Name
