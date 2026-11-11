@@ -6,6 +6,7 @@ import { statusLabel } from '@/lib/jobs';
 import { money } from '@/lib/format';
 import { updateProfile } from './actions';
 import SubmitButton from '@/components/SubmitButton';
+import Avatar from '@/components/Avatar';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Dashboard | GigPop' };
@@ -80,6 +81,14 @@ export default async function Dashboard({ searchParams }) {
             <p className="nudge">Add your suburb and a short bio — people are more likely to pick someone whose profile feels complete.</p>
           )}
           <form action={updateProfile} className="stack">
+            <div className="avatar-field">
+              <Avatar src={profile?.avatar_url} name={profile?.full_name} size={64} />
+              <label>
+                Profile photo
+                <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" />
+                <span className="hint">JPG, PNG or WebP, under 5 MB.</span>
+              </label>
+            </div>
             <label>
               Name
               <input name="full_name" defaultValue={profile?.full_name} required />

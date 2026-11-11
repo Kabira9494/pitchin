@@ -46,6 +46,7 @@ cp .env.example .env.local
 2. Open SQL Editor, paste everything in `supabase/schema.sql`, and click Run.
    - **Already have a database from before categories?** Also run `supabase/add-categories.sql` once. Without it, posting a job will fail because the `category` column is missing.
    - **Adding the reporting feature to an existing database?** Run `supabase/add-reports.sql` once so people can report dodgy jobs. Set `ADMIN_EMAIL` to get an email when they do.
+   - **Adding photos to an existing database?** Run `supabase/add-photos.sql` once. It adds the photo columns and a public `uploads` storage bucket for profile pictures and job photos.
 3. Go to Project Settings > API. Copy the Project URL, the `anon` key and the `service_role` key into `.env.local`.
 4. Go to Authentication > URL Configuration.
    - Site URL: `http://localhost:3000` (change to your real address later)

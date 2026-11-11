@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getUser } from '@/lib/auth';
 import Stars from '@/components/Stars';
+import Avatar from '@/components/Avatar';
 import { isTopRated } from '@/lib/ratings';
 import { shortDate } from '@/lib/format';
 
@@ -24,13 +25,18 @@ export default async function ProfilePage({ params }) {
 
   return (
     <div style={{ maxWidth: 680 }}>
-      <h1>
-        {profile.full_name || 'GigPop member'}
-        {topRated && <span className="badge badge-top"> Top rated</span>}
-      </h1>
-      <p className="muted">
-        {profile.suburb ? `${profile.suburb}, ` : ''}member since {shortDate(profile.created_at)}
-      </p>
+      <div className="profile-head">
+        <Avatar src={profile.avatar_url} name={profile.full_name} size={72} />
+        <div>
+          <h1>
+            {profile.full_name || 'GigPop member'}
+            {topRated && <span className="badge badge-top"> Top rated</span>}
+          </h1>
+          <p className="muted">
+            {profile.suburb ? `${profile.suburb}, ` : ''}member since {shortDate(profile.created_at)}
+          </p>
+        </div>
+      </div>
       {count > 0 ? (
         <p>
           <Stars rating={avg} /> {avg.toFixed(1)} from {count} review{count === 1 ? '' : 's'}

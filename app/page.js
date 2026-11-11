@@ -29,7 +29,7 @@ export default async function Home({ searchParams }) {
   const { supabase } = await getUser();
   let query = supabase
     .from('jobs')
-    .select('id, title, job_type, category, budget_cents, hours, suburb, remote, starts_on, created_at, poster_id')
+    .select('id, title, job_type, category, budget_cents, hours, suburb, remote, starts_on, created_at, poster_id, photos')
     .eq('status', 'open')
     .order('created_at', { ascending: false })
     .limit(50);
