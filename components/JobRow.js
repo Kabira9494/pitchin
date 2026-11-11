@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { TYPE_LABELS, categoryLabel } from '@/lib/jobs';
 import { payParts, shortDate } from '@/lib/format';
+import Stars from '@/components/Stars';
 
-export default function JobRow({ job }) {
+export default function JobRow({ job, rating }) {
   const pay = payParts(job);
   const where = job.remote ? 'Remote' : job.suburb;
   return (
@@ -18,6 +19,11 @@ export default function JobRow({ job }) {
             {where}
             {job.starts_on ? `, starts ${shortDate(job.starts_on)}` : ''}
           </p>
+          {rating?.count > 0 && (
+            <p className="job-rating">
+              <Stars rating={rating.avg} /> <span>{rating.avg.toFixed(1)} · {rating.count} review{rating.count === 1 ? '' : 's'}</span>
+            </p>
+          )}
         </div>
         <div className="job-pay">
           <span className="pay-amount">{pay.amount}</span>
