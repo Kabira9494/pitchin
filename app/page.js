@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getUser } from '@/lib/auth';
 import { JOB_TYPES, TYPE_LABELS, CATEGORIES, CATEGORY_SLUGS } from '@/lib/jobs';
+import { ratingsFor } from '@/lib/ratings';
 import JobRow from '@/components/JobRow';
 import SubmitButton from '@/components/SubmitButton';
 
@@ -28,7 +29,7 @@ export default async function Home({ searchParams }) {
   const { supabase } = await getUser();
   let query = supabase
     .from('jobs')
-    .select('id, title, job_type, category, budget_cents, hours, suburb, remote, starts_on, created_at')
+    .select('id, title, job_type, category, budget_cents, hours, suburb, remote, starts_on, created_at, poster_id')
     .eq('status', 'open')
     .order('created_at', { ascending: false })
     .limit(50);
@@ -37,6 +38,8 @@ export default async function Home({ searchParams }) {
   if (q) query = query.ilike('title', `%${q}%`);
   if (where) query = query.ilike('suburb', `%${where}%`);
   const { data: jobs, error } = await query;
+
+  const ratings = jobs?.length ? await ratingsFor(supabase, jobs.map((j) => j.poster_id)) : {};
 
   return (
     <>
@@ -77,7 +80,7 @@ export default async function Home({ searchParams }) {
       {jobs?.length ? (
         <ul className="job-list">
           {jobs.map((job) => (
-            <JobRow key={job.id} job={job} />
+            <JobRow key={job.id} job={job} rating={ratings[job.poster_id]} />
           ))}
         </ul>
       ) : (

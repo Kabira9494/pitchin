@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getUser } from '@/lib/auth';
 import { TYPE_LABELS, statusLabel, categoryLabel } from '@/lib/jobs';
+import { ratingsFor } from '@/lib/ratings';
 import { money, payParts, shortDate } from '@/lib/format';
 import { taskBreakdown, LISTING_FEE_CENTS } from '@/lib/fees';
 import Stars from '@/components/Stars';
@@ -18,6 +19,28 @@ import {
 import SubmitButton from '@/components/SubmitButton';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }) {
+  const { supabase } = await getUser();
+  const { data: job } = await supabase
+    .from('jobs')
+    .select('title, description, suburb, remote, job_type, budget_cents, hours')
+    .eq('id', params.id)
+    .maybeSingle();
+  if (!job) return { title: 'Job not found | GigPop' };
+
+  const pay = payParts(job);
+  const where = job.remote ? 'Remote' : job.suburb;
+  const title = `${job.title} | GigPop`;
+  const description = `${pay.amount} ${pay.unit} · ${where}. ${job.description}`.replace(/\s+/g, ' ').slice(0, 200);
+
+  return {
+    title,
+    description,
+    openGraph: { title, description, type: 'article' },
+    twitter: { card: 'summary_large_image', title, description },
+  };
+}
 
 export default async function JobPage({ params, searchParams }) {
   const { supabase, user } = await getUser();
@@ -70,6 +93,8 @@ export default async function JobPage({ params, searchParams }) {
 
   const otherName = isPoster ? accepted?.worker?.full_name : job.poster?.full_name;
 
+  const posterRating = (await ratingsFor(supabase, [job.poster_id]))[job.poster_id];
+
   return (
     <div className={`type-${job.job_type}`}>
       {searchParams.error && <p className="error">{searchParams.error}</p>}
@@ -91,6 +116,11 @@ export default async function JobPage({ params, searchParams }) {
             <h1>{job.title}</h1>
             <p className="job-meta">
               Posted by <Link href={`/profile/${job.poster.id}`}>{job.poster.full_name || 'a member'}</Link>
+              {posterRating?.count > 0 && (
+                <span className="inline-rating">
+                  {' '}<Stars rating={posterRating.avg} /> {posterRating.avg.toFixed(1)} ({posterRating.count})
+                </span>
+              )}
               {', '}
               {job.remote ? 'remote' : job.suburb}
               {job.starts_on ? `, starts ${shortDate(job.starts_on)}` : ''}
