@@ -189,6 +189,24 @@ alter table public.saved_jobs enable row level security;
 create policy "own saved jobs" on public.saved_jobs for all to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
+-- In-app notifications (the bell). Rows are written server-side; members read
+-- and mark their own as read.
+create table public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  type text not null,
+  body text not null,
+  link text,
+  read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.notifications enable row level security;
+create policy "see own notifications" on public.notifications for select to authenticated
+  using (user_id = auth.uid());
+create policy "update own notifications" on public.notifications for update to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+create index notifications_user_idx on public.notifications (user_id, read, created_at desc);
+
 -- Public bucket for profile pictures and job photos.
 insert into storage.buckets (id, name, public)
 values ('uploads', 'uploads', true)

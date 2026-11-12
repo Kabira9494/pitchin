@@ -1,6 +1,7 @@
 import { getStripe } from '@/lib/stripe';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { notifyJobPaid } from '@/lib/email';
+import { createNotification } from '@/lib/notifications';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -55,7 +56,15 @@ async function handleCheckout(session) {
     if (paid?.payee_id) {
       try {
         const { data: job } = await admin.from('jobs').select('id, title, job_type').eq('id', job_id).maybeSingle();
-        if (job) await notifyJobPaid(admin, { job, worker_id: paid.payee_id });
+        if (job) {
+          await notifyJobPaid(admin, { job, worker_id: paid.payee_id });
+          await createNotification(admin, {
+            user_id: paid.payee_id,
+            type: 'paid',
+            body: `Payment is held for "${job.title}" — it's yours once the job is marked complete.`,
+            link: `/jobs/${job.id}`,
+          });
+        }
       } catch (e) {
         console.error('notifyJobPaid failed', e);
       }

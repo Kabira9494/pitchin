@@ -9,6 +9,7 @@ import { siteUrl } from '@/lib/site';
 import { JOB_TYPES, CATEGORY_SLUGS } from '@/lib/jobs';
 import { taskBreakdown, LISTING_FEE_CENTS } from '@/lib/fees';
 import { notifyNewOffer, notifyOfferAccepted, notifyJobCompleted, notifyNewMessage, notifyReport } from '@/lib/email';
+import { createNotification } from '@/lib/notifications';
 import { uploadImage } from '@/lib/uploads';
 
 const enc = encodeURIComponent;
@@ -159,6 +160,7 @@ export async function makeOffer(formData) {
 
   try {
     await notifyNewOffer(admin, { job, amount_cents, message });
+    await createNotification(admin, { user_id: job.poster_id, type: 'offer', body: `New ${job.job_type === 'full_time' ? 'application' : 'offer'} on “${job.title}”`, link: `/jobs/${job.id}` });
   } catch (e) {
     console.error('notifyNewOffer failed', e);
   }
@@ -194,6 +196,7 @@ export async function acceptOffer(formData) {
 
   try {
     await notifyOfferAccepted(admin, { job, worker_id: offer.worker_id });
+    await createNotification(admin, { user_id: offer.worker_id, type: 'accepted', body: `Your offer on “${job.title}” was accepted`, link: `/jobs/${job.id}` });
   } catch (e) {
     console.error('notifyOfferAccepted failed', e);
   }
@@ -300,6 +303,7 @@ if (job.status === 'completed') redirect(path + '?done=1');
 
   try {
     await notifyJobCompleted(admin, { job, worker_id: payment.payee_id, payout_cents: payment.payout_cents });
+    await createNotification(admin, { user_id: payment.payee_id, type: 'completed', body: `You’ve been paid for “${job.title}”`, link: `/jobs/${job.id}` });
   } catch (e) {
     console.error('notifyJobCompleted failed', e);
   }
@@ -344,7 +348,10 @@ export async function sendMessage(formData) {
     if (job) {
       const workerId = await acceptedWorkerId(admin, job);
       const recipient_id = user.id === job.poster_id ? workerId : job.poster_id;
-      if (recipient_id) await notifyNewMessage(admin, { job, recipient_id, sender_id: user.id, body });
+      if (recipient_id) {
+        await notifyNewMessage(admin, { job, recipient_id, sender_id: user.id, body });
+        await createNotification(admin, { user_id: recipient_id, type: 'message', body: `New message about “${job.title}”`, link: `/jobs/${job.id}#messages` });
+      }
     }
   } catch (e) {
     console.error('notifyNewMessage failed', e);
