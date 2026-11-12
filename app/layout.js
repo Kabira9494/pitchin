@@ -28,7 +28,20 @@ export const metadata = {
 };
 
 export default async function RootLayout({ children }) {
-  const { user } = await getUser();
+  const { supabase, user } = await getUser();
+
+  let unread = 0;
+  if (user) {
+    try {
+      const { count } = await supabase
+        .from('notifications')
+        .select('id', { count: 'exact', head: true })
+        .eq('read', false);
+      unread = count || 0;
+    } catch {
+      unread = 0;
+    }
+  }
 
   return (
     <html lang="en-AU" className={archivo.variable}>
@@ -46,6 +59,10 @@ export default async function RootLayout({ children }) {
                 <>
                   <Link href="/saved">Saved</Link>
                   <Link href="/dashboard">Dashboard</Link>
+                  <Link href="/notifications" className="bell" aria-label={unread ? `Notifications (${unread} unread)` : 'Notifications'}>
+                    <span aria-hidden="true">🔔</span>
+                    {unread > 0 && <span className="badge-count">{unread > 9 ? '9+' : unread}</span>}
+                  </Link>
                   <form action={signOut}>
                     <SubmitButton className="linklike" pendingText="Logging out…">Log out</SubmitButton>
                   </form>
