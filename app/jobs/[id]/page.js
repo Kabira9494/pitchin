@@ -7,6 +7,8 @@ import { money, payParts, shortDate } from '@/lib/format';
 import { taskBreakdown, LISTING_FEE_CENTS } from '@/lib/fees';
 import Stars from '@/components/Stars';
 import Avatar from '@/components/Avatar';
+import ShareButton from '@/components/ShareButton';
+import { siteUrl } from '@/lib/site';
 import {
   makeOffer,
   acceptOffer,
@@ -133,6 +135,13 @@ export default async function JobPage({ params, searchParams }) {
               </span>
             </p>
           </header>
+
+          <div className="job-controls">
+            <ShareButton url={`${siteUrl()}/jobs/${job.id}`} title={job.title} />
+            {isPoster && ['open', 'draft'].includes(job.status) && (
+              <Link href={`/jobs/${job.id}/edit`} className="btn btn-quiet btn-small">Edit job</Link>
+            )}
+          </div>
 
           {job.photos?.length > 0 && (
             <div className="job-photos">

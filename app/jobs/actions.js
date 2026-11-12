@@ -411,3 +411,62 @@ export async function reportJob(formData) {
 
   redirect(`${path}?reported=1`);
 }
+
+// ---------- Managing a job ----------
+
+export async function updateJob(prevState, formData) {
+  const jobId = String(formData.get('job_id') || '');
+  const { user } = await requireUser(`/jobs/${jobId}/edit`);
+  const admin = createAdminClient();
+  const job = await loadJob(admin, jobId);
+  if (!job || job.poster_id !== user.id) return { error: 'You can only edit your own jobs.' };
+  if (!['open', 'draft'].includes(job.status)) return { error: 'This job can no longer be edited.' };
+
+  const job_type = job.job_type; // not editable after posting
+  const category = String(formData.get('category') || '');
+  const title = String(formData.get('title') || '').trim();
+  const description = String(formData.get('description') || '').trim();
+  const suburb = String(formData.get('suburb') || '').trim();
+  const remote = formData.get('remote') === 'on';
+  const starts_on = String(formData.get('starts_on') || '') || null;
+  const pay = toCents(formData.get('pay'));
+
+  if (!CATEGORY_SLUGS.includes(category)) return { error: 'Choose a category for the job.' };
+  if (title.length < 5 || title.length > 120) return { error: 'Give the job a title between 5 and 120 characters.' };
+  if (description.length < 20) return { error: 'Add a bit more detail about the job (at least 20 characters).' };
+  if (!suburb && !remote) return { error: 'Add a suburb, or tick "Can be done remotely".' };
+  if (!(pay >= 1000)) return { error: 'Pay must be at least $10.' };
+
+  let budget_cents = pay;
+  let hours = null;
+  if (job_type === 'hourly') {
+    const h = Number(formData.get('hours'));
+    if (!(h >= 1 && h <= 80)) return { error: 'Add roughly how many hours the job takes, between 1 and 80.' };
+    hours = Math.round(h * 2) / 2;
+    budget_cents = Math.round(pay * hours);
+  }
+
+  let photos = Array.isArray(job.photos) ? [...job.photos] : [];
+  try {
+    for (const f of formData.getAll('photos')) {
+      if (photos.length >= 3) break;
+      const url = await uploadImage(`jobs/${user.id}`, f);
+      if (url) photos.push(url);
+    }
+  } catch (e) {
+    return { error: e.message || 'A photo could not be uploaded.' };
+  }
+
+  const { error } = await admin
+    .from('jobs')
+    .update({ title, description, category, budget_cents, hours, suburb: suburb || 'Remote', remote, starts_on, photos })
+    .eq('id', jobId);
+  if (error) {
+    console.error('updateJob failed', error);
+    return { error: 'Your changes couldn’t be saved. Please try again.' };
+  }
+
+  revalidatePath(`/jobs/${jobId}`);
+  revalidatePath('/');
+  redirect(`/jobs/${jobId}`);
+}
