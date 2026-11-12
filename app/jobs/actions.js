@@ -470,3 +470,28 @@ export async function updateJob(prevState, formData) {
   revalidatePath('/');
   redirect(`/jobs/${jobId}`);
 }
+
+// ---------- Saved jobs ----------
+
+export async function toggleSave(formData) {
+  const jobId = String(formData.get('job_id') || '');
+  const path = String(formData.get('path') || `/jobs/${jobId}`);
+  const { supabase, user } = await requireUser(path);
+
+  const { data: existing } = await supabase
+    .from('saved_jobs')
+    .select('job_id')
+    .eq('user_id', user.id)
+    .eq('job_id', jobId)
+    .maybeSingle();
+
+  if (existing) {
+    await supabase.from('saved_jobs').delete().eq('user_id', user.id).eq('job_id', jobId);
+  } else {
+    await supabase.from('saved_jobs').insert({ user_id: user.id, job_id: jobId });
+  }
+
+  revalidatePath(path);
+  revalidatePath('/saved');
+  redirect(path);
+}
