@@ -178,6 +178,17 @@ create policy "file a report" on public.reports for insert to authenticated
   with check (reporter_id = auth.uid());
 create index reports_created_idx on public.reports (created_at desc);
 
+-- Saved / bookmarked jobs.
+create table public.saved_jobs (
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  job_id uuid not null references public.jobs(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, job_id)
+);
+alter table public.saved_jobs enable row level security;
+create policy "own saved jobs" on public.saved_jobs for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+
 -- Public bucket for profile pictures and job photos.
 insert into storage.buckets (id, name, public)
 values ('uploads', 'uploads', true)

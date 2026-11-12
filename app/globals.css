@@ -261,6 +261,7 @@ h1 .badge-top { font-size: 0.5em; margin-left: 10px; }
 .job-photo img { width: 100%; height: 100%; object-fit: cover; }
 .job-thumb { width: 72px; height: 72px; border-radius: 10px; object-fit: cover; align-self: center; }
 .job-controls { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 20px; }
+.btn.is-saved { color: var(--gum-dark); border-color: var(--brand); background: var(--gum-soft); }
 .job-row.has-thumb { grid-template-columns: auto 1fr auto; }
 @media (max-width: 480px) {
   .job-row.has-thumb { grid-template-columns: auto 1fr; }

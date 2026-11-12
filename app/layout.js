@@ -44,6 +44,7 @@ export default async function RootLayout({ children }) {
               <Link href="/how-it-works">How it works</Link>
               {user ? (
                 <>
+                  <Link href="/saved">Saved</Link>
                   <Link href="/dashboard">Dashboard</Link>
                   <form action={signOut}>
                     <SubmitButton className="linklike" pendingText="Logging out…">Log out</SubmitButton>

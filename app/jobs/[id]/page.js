@@ -8,6 +8,7 @@ import { taskBreakdown, LISTING_FEE_CENTS } from '@/lib/fees';
 import Stars from '@/components/Stars';
 import Avatar from '@/components/Avatar';
 import ShareButton from '@/components/ShareButton';
+import SaveButton from '@/components/SaveButton';
 import { siteUrl } from '@/lib/site';
 import {
   makeOffer,
@@ -99,6 +100,17 @@ export default async function JobPage({ params, searchParams }) {
 
   const posterRating = (await ratingsFor(supabase, [job.poster_id]))[job.poster_id];
 
+  let saved = false;
+  if (user && !isPoster) {
+    const { data: s } = await supabase
+      .from('saved_jobs')
+      .select('job_id')
+      .eq('user_id', user.id)
+      .eq('job_id', job.id)
+      .maybeSingle();
+    saved = !!s;
+  }
+
   return (
     <div className={`type-${job.job_type}`}>
       {searchParams.error && <p className="error">{searchParams.error}</p>}
@@ -138,6 +150,7 @@ export default async function JobPage({ params, searchParams }) {
 
           <div className="job-controls">
             <ShareButton url={`${siteUrl()}/jobs/${job.id}`} title={job.title} />
+            {user && !isPoster && <SaveButton jobId={job.id} saved={saved} path={`/jobs/${job.id}`} />}
             {isPoster && ['open', 'draft'].includes(job.status) && (
               <Link href={`/jobs/${job.id}/edit`} className="btn btn-quiet btn-small">Edit job</Link>
             )}
