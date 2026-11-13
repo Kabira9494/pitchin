@@ -13,6 +13,7 @@ import { siteUrl } from '@/lib/site';
 import {
   makeOffer,
   acceptOffer,
+  withdrawOffer,
   startPayment,
   completeJob,
   cancelJob,
@@ -316,11 +317,26 @@ export default async function JobPage({ params, searchParams }) {
               )
             )}
             {myOffer && !isWorker && (
-              <p className="notice">
-                {myOffer.status === 'declined'
-                  ? 'Someone else was chosen for this job.'
-                  : `You ${isTask ? `offered ${money(myOffer.amount_cents)}` : 'applied'}. You'll hear back here.`}
-              </p>
+              <>
+                <p className="notice">
+                  {myOffer.status === 'declined'
+                    ? 'Someone else was chosen for this job.'
+                    : `You ${isTask ? `offered ${money(myOffer.amount_cents)}` : 'applied'}. You'll hear back here.`}
+                </p>
+                {myOffer.status === 'pending' && job.status === 'open' && (
+                  <form action={withdrawOffer}>
+                    <input type="hidden" name="job_id" value={job.id} />
+                    <input type="hidden" name="offer_id" value={myOffer.id} />
+                    <SubmitButton
+                      className="linklike"
+                      pendingText="Withdrawing…"
+                      confirm={`Withdraw your ${isTask ? 'offer' : 'application'}? You can make a new one later if you change your mind.`}
+                    >
+                      Withdraw {isTask ? 'offer' : 'application'}
+                    </SubmitButton>
+                  </form>
+                )}
+              </>
             )}
             {isWorker && job.status === 'assigned' && isTask && (
               <p className="notice">You got the job. The poster will pay next. Don't start until it says "Paid".</p>
