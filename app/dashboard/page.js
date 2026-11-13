@@ -52,6 +52,7 @@ export default async function Dashboard({ searchParams }) {
       <h1>Hi {profile?.full_name?.split(' ')[0] || 'there'}</h1>
       {searchParams.error && <p className="error">{searchParams.error}</p>}
       {searchParams.saved && <p className="notice">Profile saved.</p>}
+      {searchParams.pw && <p className="notice">Your password has been updated.</p>}
 
       <div className="dash-grid">
         <section className="panel">

@@ -80,6 +80,34 @@ export async function signUp(formData) {
   redirect(next);
 }
 
+export async function requestPasswordReset(formData) {
+  const email = String(formData.get('email') || '').trim();
+  const supabase = createClient();
+  // Supabase emails a recovery link. It lands on /auth/callback (same handler as
+  // the signup confirmation), which swaps the code for a session and sends them
+  // to /reset-password to choose a new one.
+  await supabase.auth.resetPasswordForEmail(email, { redirectTo: callbackUrl('/reset-password') });
+  // Always report success, so the page never reveals which emails have accounts.
+  redirect(`/forgot-password?sent=1`);
+}
+
+export async function updatePassword(formData) {
+  const password = String(formData.get('password') || '');
+  if (password.length < 8) {
+    redirect(`/reset-password?error=${enc('Use a password with at least 8 characters.')}`);
+  }
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    redirect(`/reset-password?error=${enc('Your reset link has expired or was already used. Ask for a new one.')}`);
+  }
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    redirect(`/reset-password?error=${enc('That didn’t work. Your link may have expired — ask for a new one.')}`);
+  }
+  redirect(`/dashboard?pw=1`);
+}
+
 export async function signOut() {
   const supabase = createClient();
   await supabase.auth.signOut();

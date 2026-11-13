@@ -29,6 +29,10 @@ export default function LoginPage({ searchParams }) {
         <SubmitButton pendingText="Logging in…">Log in</SubmitButton>
       </form>
 
+      <p className="forgot-line">
+        <Link href={`/forgot-password?email=${encodeURIComponent(email)}`}>Forgot your password?</Link>
+      </p>
+
       {searchParams.unconfirmed && email && (
         <form action={resendConfirmation} className="panel stack">
           <input type="hidden" name="email" value={email} />
