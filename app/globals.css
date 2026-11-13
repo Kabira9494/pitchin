@@ -291,3 +291,9 @@ h1 .badge-top { font-size: 0.5em; margin-left: 10px; }
 .notif-time { color: var(--ink-soft); font-size: 0.82rem; }
 
 .forgot-line { margin-top: 12px; font-size: 0.92rem; }
+
+.crumbs { font-size: 0.88rem; color: var(--ink-soft); margin-bottom: 8px; }
+.crumbs a { color: var(--ink-soft); text-decoration: none; }
+.crumbs a:hover { color: var(--brand); text-decoration: underline; }
+.cat-browse { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
+.cat-browse h2 { font-size: 1.05rem; margin-bottom: 12px; }

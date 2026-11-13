@@ -1,5 +1,6 @@
 import { siteUrl } from '@/lib/site';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { CATEGORY_SLUGS } from '@/lib/jobs';
 
 export const revalidate = 3600; // refresh the job list hourly
 
@@ -14,6 +15,13 @@ export default async function sitemap() {
     lastModified: now,
     changeFrequency: path === '' ? 'daily' : 'monthly',
     priority: path === '' ? 1 : 0.6,
+  }));
+
+  const categoryPages = CATEGORY_SLUGS.map((slug) => ({
+    url: `${base}/category/${slug}`,
+    lastModified: now,
+    changeFrequency: 'daily',
+    priority: 0.7,
   }));
 
   let jobPages = [];
@@ -34,5 +42,5 @@ export default async function sitemap() {
     jobPages = [];
   }
 
-  return [...staticPages, ...jobPages];
+  return [...staticPages, ...categoryPages, ...jobPages];
 }
