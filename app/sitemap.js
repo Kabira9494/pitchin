@@ -1,14 +1,38 @@
 import { siteUrl } from '@/lib/site';
+import { createAdminClient } from '@/lib/supabase/admin';
 
-// Lists the public pages for search engines. Job pages aren't listed here
-// because they come and go; the home page links to the current open ones.
-export default function sitemap() {
+export const revalidate = 3600; // refresh the job list hourly
+
+// Lists the public pages for search engines. Open job pages are included so
+// each listing can be indexed and rank on its own (e.g. "cleaning job Darwin").
+export default async function sitemap() {
   const base = siteUrl();
   const now = new Date();
-  return ['', '/login', '/signup', '/jobs/new', '/terms', '/privacy'].map((path) => ({
+
+  const staticPages = ['', '/login', '/signup', '/jobs/new', '/how-it-works', '/terms', '/privacy'].map((path) => ({
     url: `${base}${path}`,
     lastModified: now,
     changeFrequency: path === '' ? 'daily' : 'monthly',
     priority: path === '' ? 1 : 0.6,
   }));
+
+  let jobPages = [];
+  try {
+    const { data: jobs } = await createAdminClient()
+      .from('jobs')
+      .select('id, created_at')
+      .eq('status', 'open')
+      .order('created_at', { ascending: false })
+      .limit(1000);
+    jobPages = (jobs || []).map((j) => ({
+      url: `${base}/jobs/${j.id}`,
+      lastModified: new Date(j.created_at),
+      changeFrequency: 'daily',
+      priority: 0.8,
+    }));
+  } catch {
+    jobPages = [];
+  }
+
+  return [...staticPages, ...jobPages];
 }
