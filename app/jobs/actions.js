@@ -205,6 +205,29 @@ export async function acceptOffer(formData) {
   redirect(path);
 }
 
+export async function withdrawOffer(formData) {
+  const jobId = String(formData.get('job_id'));
+  const offerId = String(formData.get('offer_id'));
+  const path = `/jobs/${jobId}`;
+  const { user } = await requireUser(path);
+  const admin = createAdminClient();
+
+  const { data: offer } = await admin
+    .from('offers')
+    .select('id, worker_id, status, job_id')
+    .eq('id', offerId)
+    .maybeSingle();
+  if (!offer || offer.worker_id !== user.id || offer.job_id !== jobId) fail(path, 'That offer could not be found.');
+  if (offer.status !== 'pending') fail(path, 'This offer can no longer be withdrawn.');
+
+  // Deleting (rather than marking) frees the unique (job, worker) slot, so they
+  // can make a fresh offer later if they change their mind.
+  await admin.from('offers').delete().eq('id', offer.id).eq('status', 'pending');
+
+  revalidatePath(path);
+  redirect(path);
+}
+
 // ---------- Payment ----------
 
 export async function startPayment(formData) {
