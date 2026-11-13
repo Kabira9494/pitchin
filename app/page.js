@@ -92,6 +92,15 @@ export default async function Home({ searchParams }) {
           </Link>
         </div>
       )}
+
+      <section className="cat-browse">
+        <h2>Browse jobs by category</h2>
+        <nav className="chips" aria-label="Browse categories">
+          {CATEGORIES.map((c) => (
+            <Link key={c.slug} href={`/category/${c.slug}`} className="chip">{c.label}</Link>
+          ))}
+        </nav>
+      </section>
     </>
   );
 }
