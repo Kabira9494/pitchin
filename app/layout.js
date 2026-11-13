@@ -5,6 +5,7 @@ import { getUser } from '@/lib/auth';
 import { signOut } from '@/app/auth/actions';
 import SubmitButton from '@/components/SubmitButton';
 import { RooMark } from '@/components/Logo';
+import JsonLd from '@/components/JsonLd';
 import { siteUrl } from '@/lib/site';
 
 const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo' });
@@ -43,9 +44,37 @@ export default async function RootLayout({ children }) {
     }
   }
 
+  const base = siteUrl();
+  const orgAndSite = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${base}/#organization`,
+        name: 'GigPop',
+        url: base,
+        logo: `${base}/icon.png`,
+        description: DESCRIPTION,
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${base}/#website`,
+        url: base,
+        name: 'GigPop',
+        publisher: { '@id': `${base}/#organization` },
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: { '@type': 'EntryPoint', urlTemplate: `${base}/?q={search_term_string}` },
+          'query-input': 'required name=search_term_string',
+        },
+      },
+    ],
+  };
+
   return (
     <html lang="en-AU" className={archivo.variable}>
       <body>
+        <JsonLd data={orgAndSite} />
         <header className="site-header">
           <div className="wrap header-row">
             <Link href="/" className="logo">

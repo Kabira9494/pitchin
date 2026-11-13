@@ -9,6 +9,7 @@ import Stars from '@/components/Stars';
 import Avatar from '@/components/Avatar';
 import ShareButton from '@/components/ShareButton';
 import SaveButton from '@/components/SaveButton';
+import JsonLd from '@/components/JsonLd';
 import { siteUrl } from '@/lib/site';
 import {
   makeOffer,
@@ -112,8 +113,20 @@ export default async function JobPage({ params, searchParams }) {
     saved = !!s;
   }
 
+  const base = siteUrl();
+  const breadcrumb = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'All jobs', item: base },
+      { '@type': 'ListItem', position: 2, name: `${categoryLabel(job.category)} jobs`, item: `${base}/category/${job.category}` },
+      { '@type': 'ListItem', position: 3, name: job.title, item: `${base}/jobs/${job.id}` },
+    ],
+  };
+
   return (
     <div className={`type-${job.job_type}`}>
+      <JsonLd data={breadcrumb} />
       {searchParams.error && <p className="error">{searchParams.error}</p>}
       {searchParams.paid && job.status === (isTask ? 'assigned' : 'draft') && (
         <p className="notice">Payment received. We're confirming it with Stripe, so refresh in a few seconds.</p>

@@ -4,6 +4,8 @@ import { getUser } from '@/lib/auth';
 import { CATEGORIES, CATEGORY_SLUGS, categoryLabel } from '@/lib/jobs';
 import { ratingsFor } from '@/lib/ratings';
 import JobRow from '@/components/JobRow';
+import JsonLd from '@/components/JsonLd';
+import { siteUrl } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,8 +62,19 @@ export default async function CategoryPage({ params }) {
 
   const ratings = jobs?.length ? await ratingsFor(supabase, jobs.map((j) => j.poster_id)) : {};
 
+  const base = siteUrl();
+  const breadcrumb = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'All jobs', item: base },
+      { '@type': 'ListItem', position: 2, name: `${label} jobs`, item: `${base}/category/${slug}` },
+    ],
+  };
+
   return (
     <div>
+      <JsonLd data={breadcrumb} />
       <nav className="crumbs" aria-label="Breadcrumb">
         <Link href="/">All jobs</Link> <span aria-hidden="true">›</span> {label}
       </nav>
