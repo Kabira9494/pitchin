@@ -6,6 +6,7 @@ import { ratingsFor } from '@/lib/ratings';
 import JobRow from '@/components/JobRow';
 import JsonLd from '@/components/JsonLd';
 import { siteUrl } from '@/lib/site';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,17 +32,34 @@ export function generateStaticParams() {
   return CATEGORIES.map((c) => ({ slug: c.slug }));
 }
 
-export function generateMetadata({ params }) {
+export async function generateMetadata({ params }) {
   if (!CATEGORY_SLUGS.includes(params.slug)) return {};
   const label = categoryLabel(params.slug);
   const title = `${label} jobs | GigPop`;
   const description = INTRO[params.slug] || `Find ${label.toLowerCase()} jobs near you on GigPop.`;
+
+  // An empty category page ("no jobs yet") reads as a soft 404 to Google, so
+  // keep it out of the index until it actually has an open job. It flips back to
+  // indexable automatically once one is posted.
+  let hasJobs = false;
+  try {
+    const { count } = await createAdminClient()
+      .from('jobs')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'open')
+      .eq('category', params.slug);
+    hasJobs = (count || 0) > 0;
+  } catch {
+    hasJobs = false;
+  }
+
   return {
     title,
     description,
     alternates: { canonical: `/category/${params.slug}` },
     openGraph: { title, description },
     twitter: { title, description },
+    robots: hasJobs ? undefined : { index: false, follow: true },
   };
 }
 
